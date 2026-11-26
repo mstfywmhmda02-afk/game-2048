@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8e44ad"><title>٢٠٤٨</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{overscroll-behavior:none}
+body{margin:0;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:linear-gradient(160deg,#8e44ad,#3498db);min-height:100vh;padding:14px;color:#fff;touch-action:none}
+.app{max-width:420px;margin:auto}h1{text-align:center;margin:6px 0 10px;font-size:26px}
+.top{display:flex;gap:8px;margin-bottom:10px}.top div{flex:1;background:#fff;color:#8e44ad;border-radius:14px;padding:8px;text-align:center;font-size:12px}.top b{display:block;font-size:22px}
+.top button{flex:1;border:0;border-radius:14px;background:#f39c12;color:#fff;font:inherit;font-weight:700;font-size:15px}
+.b{position:relative;background:#ffffff40;border-radius:18px;padding:8px;aspect-ratio:1;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:8px;direction:ltr}
+.t{border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(20px,7vw,32px);background:#ffffff30;color:#fff;transition:background .15s}
+.t.p{animation:pop .15s}@keyframes pop{50%{transform:scale(1.15)}}
+.hint{text-align:center;margin-top:12px;font-size:14px;opacity:.9}
+.ov{position:absolute;inset:0;background:#2a2340cc;border-radius:18px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;direction:rtl}
+.ov.on{display:flex}.ov h2{margin:0;font-size:26px}.ov button{border:0;background:#f39c12;color:#fff;font:inherit;font-weight:700;padding:10px 26px;border-radius:14px;font-size:16px}
+</style></head><body><div class="app"><h1>🔢 لعبة ٢٠٤٨</h1>
+<div class="top"><div>النتيجة<b id="s">٠</b></div><div>الأفضل<b id="bs">٠</b></div><button id="r">لعبة جديدة</button></div>
+<div class="b" id="b"><div class="ov" id="ov"><h2 id="ot"></h2><button id="oa">العبي تاني</button></div></div>
+<div class="hint">اسحبي بصباعك لأي اتجاه عشان تدمجي الأرقام المتشابهة</div></div>
+<script>
+const $=i=>document.getElementById(i),AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const C={0:'#ffffff30',2:'#eee4da;color:#776e65',4:'#ede0c8;color:#776e65',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+let g,sc,best=+localStorage.b2||0,won=false,over=false;
+function init(){g=Array.from({length:4},()=>[0,0,0,0]);sc=0;won=false;over=false;$('ov').classList.remove('on');add();add();draw()}
+function add(){const e=[];g.forEach((r,i)=>r.forEach((v,j)=>v||e.push([i,j])));if(!e.length)return;const [i,j]=e[Math.random()*e.length|0];g[i][j]=Math.random()<.9?2:4;last=[i,j]}
+let last=null;
+function draw(){const b=$('b');[...b.querySelectorAll('.t')].forEach(t=>t.remove());
+ g.forEach((r,i)=>r.forEach((v,j)=>{const t=document.createElement('div');t.className='t'+(last&&last[0]==i&&last[1]==j?' p':'');t.style.cssText=`background:${C[v]||'#3c3a32'}`;t.textContent=v?AR(v):'';b.insertBefore(t,$('ov'))}));
+ $('s').textContent=AR(sc);if(sc>best){best=sc;localStorage.b2=best}$('bs').textContent=AR(best)}
+function row(r){let a=r.filter(x=>x),o=[];for(let i=0;i<a.length;i++){if(a[i]==a[i+1]){o.push(a[i]*2);sc+=a[i]*2;i++}else o.push(a[i])}while(o.length<4)o.push(0);return o}
+function move(d){if(over)return;const o=JSON.stringify(g);
+ if(d==0)g=g.map(r=>row(r));if(d==1)g=g.map(r=>row([...r].reverse()).reverse());
+ if(d==2||d==3){for(let j=0;j<4;j++){let c=g.map(r=>r[j]);if(d==3)c.reverse();c=row(c);if(d==3)c.reverse();c.forEach((v,i)=>g[i][j]=v)}}
+ if(JSON.stringify(g)==o)return;add();draw();navigator.vibrate&&navigator.vibrate(10);
+ if(!won&&g.flat().includes(2048)){won=true;fin('🎉 وصلتي ٢٠٤٨!')}
+ else if(!can()){over=true;fin('خلصت الحركات')}}
+function can(){for(let i=0;i<4;i++)for(let j=0;j<4;j++){if(!g[i][j])return true;if(g[i][j+1]==g[i][j]||(g[i+1]&&g[i+1][j]==g[i][j]))return true}return false}
+function fin(t){$('ot').textContent=t;$('ov').classList.add('on')}
+let sx,sy;
+document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;Math.abs(dx)>Math.abs(dy)?move(dx<0?0:1):move(dy<0?2:3)});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('keydown',e=>{const k={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(k!=null){e.preventDefault();move(k)}});
+$('r').onclick=init;$('oa').onclick=()=>{if(won&&!over){$('ov').classList.remove('on')}else init()};
+init();
+</script></body></html>
